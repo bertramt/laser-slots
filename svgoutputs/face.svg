@@ -1,0 +1,11 @@
+<?xml version="1.0" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="2in" height="4in" viewBox="-1 -2 2 4" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<title>Face</title>
+<path d="
+M -0.199997,1 L 0.199997,1 L 0.199997,1.25 L 0.599991,1.25 L 0.599991,1 L 1,1
+ L 1,-1 L 0.599991,-1 L 0.599991,-1.25 L 0.199997,-1.25 L 0.199997,-1 L -0.199997,-1
+ L -0.199997,-1.25 L -0.599991,-1.25 L -0.599991,-1 L -1,-1 L -1,1 L -0.599991,1
+ L -0.599991,1.25 L -0.199997,1.25 z
+" stroke="black" fill="none" stroke-width="0.008"/>
+</svg>
