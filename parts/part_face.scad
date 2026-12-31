@@ -1,2 +1,2 @@
-include <wheelparts.scad>
+include <../wheelparts.scad>
 face_2d();

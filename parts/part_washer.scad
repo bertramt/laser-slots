@@ -1,2 +1,2 @@
-include <wheelparts.scad>
+include <../wheelparts.scad>
 washer_2d();
