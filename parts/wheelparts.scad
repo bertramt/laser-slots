@@ -4,7 +4,7 @@
 // A full turn is 20 faces of 18 degrees. A back spoke covers 2 faces,
 // a back rim the next 3, and that pair repeats four times.
 // A front rim covers 5 faces.
-// A full back spoke covers 5 faces, a quarter turn. Four of them make the back.
+// A full back spoke covers 5 faces, a quarter turn. Four of them make the V2 back.
 
 face_count = 20;
 face_angle = 360 / face_count;
@@ -53,12 +53,23 @@ washer_diameter = 3;
 index_hole = 1/8;
 index_radius = 1;
 
-// The full back spoke centers on a 608 bearing: 22 mm outside.
+// The full back spoke centers on a 608 bearing: 8 mm bore, 22 mm outside, 7 mm wide.
 // The hub hole is a slip fit, the same size as the bearing holder.
+// Two 1/8 inch plates make a 6.35 mm pocket, so the bearing stands about 0.026 inch proud.
+// The retainer hole is 19 mm so it lands on the outer ring.
 mm = 1/25.4;
+bearing_bore = 8 * mm;
 bearing_od = 22 * mm;
+bearing_width = 7 * mm;
 hub_clearance = 0.4 * mm;
 hub_hole = bearing_od + hub_clearance;
+retainer_hole = 19 * mm;
+hub_plate_diameter = 4;
+
+// 1/4 inch holes hold the quarters to the hub plates.
+// Four stay on the spoke centerlines. Four more sit on the spoke edges.
+hub_bolt = 1/4;
+hub_bolt_radius = 1.5;
 
 // Each slot is the flat tab, opened this much on every side so the plywood can enter.
 // The rectangle lies in the plane of that face.
@@ -183,7 +194,19 @@ module back_spoke_full_2d() {
             arc(rim_radius, half, -half)
         ));
         rim_holes(face_centers(back_spoke_full_faces));
+        translate([hub_bolt_radius, 0])
+            circle(d = hub_bolt);
+        // Half-holes on the two edges. The neighboring quarter completes each hole.
+        for (a = [-half, half])
+            translate(polar(hub_bolt_radius, a))
+                circle(d = hub_bolt);
     }
+}
+
+module hub_bolts() {
+    for (a = [0:45:315])
+        translate(polar(hub_bolt_radius, a))
+            circle(d = hub_bolt);
 }
 
 module washer_2d() {
@@ -193,5 +216,23 @@ module washer_2d() {
         for (a = [0:90:270])
             translate(polar(index_radius, a))
                 circle(d = index_hole);
+    }
+}
+
+// Extra pocket plate laminated to the full back. Together they hold the 608.
+module hub_pocket_2d() {
+    difference() {
+        circle(d = hub_plate_diameter);
+        circle(d = hub_hole);
+        hub_bolts();
+    }
+}
+
+// Lands on the outer ring and keeps the bearing in the pocket.
+module hub_retainer_2d() {
+    difference() {
+        circle(d = hub_plate_diameter);
+        circle(d = retainer_hole);
+        hub_bolts();
     }
 }

@@ -1,10 +1,10 @@
-// Assembled 20-face slot wheel. Parts are in inches; the model is in millimeters.
+// Assembled 20-face slot wheel with a solid back. Parts are in inches; the model is in millimeters.
+// Four full backs make the back plate. A 608 sits on each side of the spokes.
+// The back hub is the spokes, one pocket plate, and a retainer.
+// The front hub is three pocket plates and a retainer.
 include <parts/wheelparts.scad>
 
 inch = 25.4;
-
-// A spoke covers 2 faces and a back rim the next 3. That pair repeats four times.
-faces_per_step = spoke_faces + back_rim_faces;
 
 module cut_part() {
     linear_extrude(height = stock * inch, convexity = 8)
@@ -12,16 +12,12 @@ module cut_part() {
             children();
 }
 
-module back_spoke() {
+// Each full back covers 5 faces. The profile is centered on +X, and the faces
+// sit half a step around, so the quarter is turned with the front rim.
+module back_spoke_full() {
     color("silver")
         cut_part()
-            back_spoke_2d();
-}
-
-module back_rim() {
-    color("darkgray")
-        cut_part()
-            back_rim_2d();
+            back_spoke_full_2d();
 }
 
 // The face body is 2 inches tall. The rim sits on that body, and the tabs
@@ -31,14 +27,6 @@ module front_rim() {
     translate([0, 0, (stock + face_body) * inch])
         cut_part()
             front_rim_2d();
-}
-
-// Square hole on the carriage-bolt shoulder. One washer on each side of the spokes.
-module washer(z) {
-    color("tan")
-    translate([0, 0, z])
-        cut_part()
-            washer_2d();
 }
 
 // Thickness runs outward from the apothem. Height stands up from the back plate,
@@ -56,26 +44,71 @@ module face_plate() {
                 face_2d();
 }
 
+// Hub stack on the back of the wheel: retainer, pocket plate, then the full back.
+// The 608 sits in the two pocket layers and against the retainer.
+// The plates turn with the quarters so the 1/4 inch holes line up.
+module hub_retainer() {
+    color("burlywood")
+    rotate([0, 0, face_angle / 2])
+    translate([0, 0, -2 * stock * inch])
+        cut_part()
+            hub_retainer_2d();
+}
+
+module hub_pocket() {
+    color("tan")
+    rotate([0, 0, face_angle / 2])
+    translate([0, 0, -stock * inch])
+        cut_part()
+            hub_pocket_2d();
+}
+
+module bearing(z) {
+    color("dimgray")
+    translate([0, 0, z])
+        linear_extrude(height = bearing_width * inch)
+            difference() {
+                circle(d = bearing_od * inch);
+                circle(d = bearing_bore * inch);
+            }
+}
+
+// Front hub: three pocket plates on the spokes, then a retainer.
+// Three 1/8 inch plates are deeper than the 7 mm bearing, so the 608
+// sits against the retainer.
+module front_hub() {
+    for (layer = [0:2])
+        color("tan")
+        rotate([0, 0, face_angle / 2])
+        translate([0, 0, (1 + layer) * stock * inch])
+            cut_part()
+                hub_pocket_2d();
+
+    color("burlywood")
+    rotate([0, 0, face_angle / 2])
+    translate([0, 0, 4 * stock * inch])
+        cut_part()
+            hub_retainer_2d();
+}
+
 module wheel() {
     for (face = [0:face_count - 1])
         rotate([0, 0, face * face_angle]) {
             rotate([0, 0, face_angle / 2])
                 face_plate();
 
-            if (face % faces_per_step == 0) {
-                back_spoke();
-                // Four front rims, each covering 5 faces.
-                rotate([0, 0, face_angle / 2])
+            if (face % back_spoke_full_faces == 0)
+                rotate([0, 0, face_angle / 2]) {
+                    back_spoke_full();
                     front_rim();
-            }
-            // Center the back rim on the middle of its 3 faces.
-            if (face % faces_per_step == spoke_faces)
-                rotate([0, 0, face_angle / 2])
-                    back_rim();
+                }
         }
 
-    washer(-stock * inch);
-    washer(stock * inch);
+    hub_retainer();
+    hub_pocket();
+    bearing(-stock * inch);
+    front_hub();
+    bearing(4 * stock * inch - bearing_width * inch);
 }
 
 wheel();
