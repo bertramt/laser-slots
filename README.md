@@ -19,6 +19,6 @@ V1 can be used with the 608 bearing holders in `bearingholder.scad`. Each holder
 
 ## V2
 
-`wheel_assembled_V2.scad` is the second assembled wheel.
+`wheel_assembled_V2.scad` is the second assembled wheel. Still WIP
 
 ![Assembled wheel V2](renders/wheel_assembled_V2.png)
