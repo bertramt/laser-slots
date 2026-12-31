@@ -4,6 +4,7 @@
 // A full turn is 20 faces of 18 degrees. A back spoke covers 2 faces,
 // a back rim the next 3, and that pair repeats four times.
 // A front rim covers 5 faces.
+// A full back spoke covers 5 faces, a quarter turn. Four of them make the back.
 
 face_count = 20;
 face_angle = 360 / face_count;
@@ -11,6 +12,7 @@ face_angle = 360 / face_count;
 spoke_faces = 2;
 back_rim_faces = 3;
 front_rim_faces = 5;
+back_spoke_full_faces = 5;
 
 // Each face is 2 inches square. The width is split into five equal
 // parts — margin, tab, gap, tab, margin — and the tabs are 1/4 inch deep.
@@ -50,6 +52,13 @@ washer_diameter = 3;
 // The washers get the same four holes, one on each spoke.
 index_hole = 1/8;
 index_radius = 1;
+
+// The full back spoke centers on a 608 bearing: 22 mm outside.
+// The hub hole is a slip fit, the same size as the bearing holder.
+mm = 1/25.4;
+bearing_od = 22 * mm;
+hub_clearance = 0.4 * mm;
+hub_hole = bearing_od + hub_clearance;
 
 // Each slot is the flat tab, opened this much on every side so the plywood can enter.
 // The rectangle lies in the plane of that face.
@@ -162,6 +171,18 @@ module back_spoke_2d() {
         rim_holes(face_centers(spoke_faces));
         translate([index_radius, 0])
             circle(d = index_hole);
+    }
+}
+
+// Solid quarter of the back. The hub is a quarter of the 608 hole.
+module back_spoke_full_2d() {
+    half = back_spoke_full_faces * face_angle / 2;
+    difference() {
+        polygon(concat(
+            arc(hub_hole / 2, -half, half),
+            arc(rim_radius, half, -half)
+        ));
+        rim_holes(face_centers(back_spoke_full_faces));
     }
 }
 
