@@ -1,9 +1,9 @@
-// Holder for a 608 bearing. The plates are the profiles in bearingparts.scad.
+// Holder for a 608 bearing. The plates are the profiles in parts/bearingparts.scad.
 //
 // Two sheets are 1/4 inch (6.35 mm). A 608 is 7 mm wide, so the bearing
 // stands about 0.026 inch proud of the wood. shim is the cardboard
 // thickness that fills that gap. Leave it at 0 until you know.
-include <bearingparts.scad>
+include <parts/bearingparts.scad>
 
 shim = 0;
 show_bearing = true;

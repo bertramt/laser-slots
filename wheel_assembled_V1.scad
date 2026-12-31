@@ -1,5 +1,5 @@
 // Assembled 20-face slot wheel. Parts are in inches; the model is in millimeters.
-include <wheelparts.scad>
+include <parts/wheelparts.scad>
 
 inch = 25.4;
 
