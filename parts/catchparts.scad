@@ -32,12 +32,13 @@ catch_face_y = -(hub_bolt / 2 + catch_bolt_clearance);
 // Spring hole sits just outside the 5.25 inch plate and ring.
 catch_spring_radius = catch_plate_diameter / 2 + 0.10;
 
-// Park stop holds the engaged pose. Lift stop lets the pawl rise
-// far enough for the next bolt, then blocks further swing.
-catch_inward_stop_radius = 2.40;
-catch_inward_stop_angle = -13.8;
-catch_outward_stop_radius = 2.32;
-catch_outward_stop_angle = -31.6;
+// Spacer pockets follow the pawl from the engaged pose to the lift limit.
+catch_spacer_clearance = 0.02;
+catch_spacer_park = 0;
+catch_spacer_lift = -24;
+// Three 1/8 inch bolts through each spacer clamp the plate, spacers, and ring.
+catch_spacer_bolt_radius = (catch_ring_inner + catch_plate_diameter / 2) / 2;
+catch_spacer_bolt_angles = [12, 30, 48];
 
 function catch_pivot_point(bolt_angle = 0) =
     polar(catch_pivot_radius, bolt_angle + catch_pivot_from_bolt);
@@ -45,14 +46,8 @@ function catch_pivot_point(bolt_angle = 0) =
 function catch_spring_point(bolt_angle = 0) =
     polar(catch_spring_radius, bolt_angle + catch_pivot_from_bolt);
 
-function catch_inward_stop_point(bolt_angle = 0) =
-    polar(catch_inward_stop_radius, bolt_angle + catch_inward_stop_angle);
-
-function catch_outward_stop_point(bolt_angle = 0) =
-    polar(catch_outward_stop_radius, bolt_angle + catch_outward_stop_angle);
-
 // Plate outline: a center land for the axle nut, four spokes, and an
-// outer ring that carries the pivots and stop bolts.
+// outer ring that carries the pivot bolts.
 module catch_plate_blank_2d() {
     union() {
         circle(r = catch_center_radius);
@@ -68,15 +63,23 @@ module catch_plate_blank_2d() {
     }
 }
 
+module catch_spacer_station_holes_2d() {
+    for (a = catch_spacer_bolt_angles)
+        translate(polar(catch_spacer_bolt_radius, a))
+            circle(d = catch_bolt_hole);
+}
+
+module catch_spacer_holes_2d() {
+    for (station = [0, 90, 180, 270])
+        rotate(station)
+            catch_spacer_station_holes_2d();
+}
+
 module catch_hardware_holes_2d() {
-    for (bolt_angle = [0, 90, 180, 270]) {
+    for (bolt_angle = [0, 90, 180, 270])
         translate(catch_pivot_point(bolt_angle))
             circle(d = catch_bolt_hole);
-        translate(catch_inward_stop_point(bolt_angle))
-            circle(d = catch_bolt_hole);
-        translate(catch_outward_stop_point(bolt_angle))
-            circle(d = catch_bolt_hole);
-    }
+    catch_spacer_holes_2d();
 }
 
 module catch_plate_holes_2d() {
@@ -102,11 +105,8 @@ module catch_ring_2d() {
     }
 }
 
-// Pawl for the hub bolt at 0 degrees, drawn in the engaged pose.
-// The body is a teardrop: wide at the pivot, tapering to the tooth.
-// The steep catch face seats on the drive side of the bolt.
-// The shallow ramp faces the next bolt so overrun lifts the pawl.
-module catch_pawl_engaged_2d() {
+// Solid pawl body, without holes, used to cut the spacer pockets.
+module catch_pawl_solid_2d() {
     pivot = catch_pivot_point(0);
     tail = catch_spring_point(0);
     belly = [1.76, -0.46];
@@ -131,10 +131,61 @@ module catch_pawl_engaged_2d() {
             [hub_bolt_radius - 0.12, catch_face_y],
             [hub_bolt_radius - 0.42, -0.78]
         ]);
+    }
+}
+
+// Pawl for the hub bolt at 0 degrees, drawn in the engaged pose.
+// The body is a teardrop: wide at the pivot, tapering to the tooth.
+// The steep catch face seats on the drive side of the bolt.
+// The shallow ramp faces the next bolt so overrun lifts the pawl.
+module catch_pawl_engaged_2d() {
+    pivot = catch_pivot_point(0);
+    tail = catch_spring_point(0);
+    difference() {
+        catch_pawl_solid_2d();
         translate(pivot)
             circle(d = catch_pawl_pivot_hole);
         translate(tail)
             circle(d = catch_bolt_hole);
+    }
+}
+
+module catch_pawl_solid_pose_2d(rot = 0, station = 0) {
+    pivot = catch_pivot_point(0);
+    rotate(station)
+        translate(pivot)
+            rotate(rot)
+                translate(-pivot)
+                    catch_pawl_solid_2d();
+}
+
+// Pocket for one pawl, swept from the engaged pose to the lift limit.
+module catch_pawl_pocket_2d(station = 0) {
+    for (rot = [catch_spacer_park:-1:catch_spacer_lift])
+        offset(catch_spacer_clearance)
+            catch_pawl_solid_pose_2d(rot, station);
+}
+
+// Full spacer ring with the four pawl pockets cut out.
+module catch_spacer_ring_2d() {
+    difference() {
+        circle(d = catch_plate_diameter);
+        circle(d = catch_ring_inner_diameter);
+        for (station = [0, 90, 180, 270])
+            catch_pawl_pocket_2d(station);
+    }
+}
+
+// One of the four identical spacer pieces left between the pawl pockets.
+// One end is the lift stop for one pawl. The other end is the park stop
+// for the next pawl.
+module catch_spacer_2d() {
+    difference() {
+        intersection() {
+            catch_spacer_ring_2d();
+            polygon(concat([[0, 0]], [for (a = [-2:1:73]) polar(3.2, a)]));
+        }
+        catch_spacer_station_holes_2d();
     }
 }
 

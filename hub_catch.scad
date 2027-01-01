@@ -2,8 +2,9 @@
 // axle. The open ring sits toward the hub so the hub bolts can reach the
 // pawls. Two pawls sit between that ring and the plate, catch the hub
 // bolts when the shaft turns one way, then lift so the wheel can
-// free-spin after the shaft stops. The plate and ring already have
-// holes for four pawls.
+// free-spin after the shaft stops. Four spacer pieces between the
+// plate and ring limit each pawl. Three bolts through each spacer
+// clamp the stack. The plate and ring already have holes for four pawls.
 //
 // Drive is counterclockwise when looking at the wheel from the front.
 // From the back, that same motion is clockwise. The view here is from
@@ -99,17 +100,26 @@ module catch_pawls() {
                         catch_pawl_engaged_2d();
 }
 
+module catch_spacers() {
+    for (bolt_angle = [0, 90, 180, 270])
+        rotate([0, 0, bolt_angle])
+            for (layer = [0:1])
+                color("peru")
+                translate([0, 0, pawl_outer + layer * stock * inch])
+                    cut_part()
+                        catch_spacer_2d();
+}
+
 module catch_sandwich_bolts() {
     z0 = plate_outer;
     z1 = ring_inner;
-    for (bolt_angle = [0, 180]) {
+    for (bolt_angle = [0, 180])
         translate(catch_pivot_point(bolt_angle) * inch)
             sandwich_bolt(z0, z1);
-        translate(catch_inward_stop_point(bolt_angle) * inch)
-            sandwich_bolt(z0, z1);
-        translate(catch_outward_stop_point(bolt_angle) * inch)
-            sandwich_bolt(z0, z1);
-    }
+    for (station = [0, 90, 180, 270])
+        for (a = catch_spacer_bolt_angles)
+            translate(polar(catch_spacer_bolt_radius, station + a) * inch)
+                sandwich_bolt(z0, z1);
 }
 
 module hub_bolt_shanks() {
@@ -131,6 +141,7 @@ module catch_hardware() {
             hex_nut();
 
     catch_ring_stack();
+    catch_spacers();
     catch_pawls();
     catch_plate_stack();
     catch_sandwich_bolts();
