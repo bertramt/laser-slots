@@ -25,7 +25,7 @@ V1 can be used with the 608 bearing holders in `bearingholder.scad`. Each holder
 
 ## Hub catch
 
-`hub_catch.scad` is the one-way drive for the V2 wheel. The catch plate clamps to the 5/16 inch threaded axle with two nuts. The center hole is a hex that fits the 5/16 inch nut, so the plate turns with the rod. Two pawls sit between that plate and a matching 5 inch ring. Each pawl pivots on a 1/8 inch bolt, with washers stacked in the gap so the pawl can swing. A steep catch face drives a hub bolt one way, and a ramp lets the next bolt lift the pawl. Stop bolts park each pawl and keep it from swinging too far. A spring from the outboard pawl hole to a hook bolt, about 1 inch away, pulls the pawl back in. After the shaft stops, the wheel free-spins.
+`hub_catch.scad` is the one-way drive for the V2 wheel. The catch plate clamps to the 5/16 inch threaded axle with two nuts. The center hole is a hex that fits the 5/16 inch nut, so the plate turns with the rod. The matching 5 inch ring sits toward the hub, and its open center lets the hub bolts reach the pawls. Two pawls sit between that ring and the plate. The plate and ring have the same holes every 90 degrees, so the catch can take four pawls. Each pawl pivots on a 1/8 inch bolt, with washers stacked in the gap so the pawl can swing. A steep catch face drives a hub bolt one way, and a ramp lets the next bolt lift the pawl. Stop bolts park each pawl and keep it from swinging too far. A spring from the outboard pawl hole to a hook bolt, about 1 inch away, pulls the pawl back in. After the shaft stops, the wheel free-spins.
 
 Cut two catch plates, two rings, and four pawls. The catch sits on the back of the wheel.
 

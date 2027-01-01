@@ -1,6 +1,7 @@
 // Cut profiles for the one-way hub catch. Shapes are in inches.
-// The catch plate clamps to the 5/16 inch axle. Two pawls pivot between
+// The catch plate clamps to the 5/16 inch axle. Pawls pivot between
 // that plate and a matching ring, and catch the 1/4 inch hub bolts.
+// The plate and ring have holes for four pawls, 90 degrees apart.
 //
 // Drive is counterclockwise when looking at the wheel from the front.
 // From the back, that same motion is clockwise.
@@ -73,7 +74,7 @@ module catch_plate_blank_2d() {
 }
 
 module catch_hardware_holes_2d() {
-    for (bolt_angle = [0, 180]) {
+    for (bolt_angle = [0, 90, 180, 270]) {
         translate(catch_pivot_point(bolt_angle))
             circle(d = catch_bolt_hole);
         translate(catch_inward_stop_point(bolt_angle))

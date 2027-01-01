@@ -1,7 +1,9 @@
 // One-way catch for the V2 hub. The catch plate clamps to the 5/16 inch
-// axle. Two pawls sit between that plate and a matching ring, catch the
-// hub bolts when the shaft turns one way, then lift so the wheel can
-// free-spin after the shaft stops.
+// axle. The open ring sits toward the hub so the hub bolts can reach the
+// pawls. Two pawls sit between that ring and the plate, catch the hub
+// bolts when the shaft turns one way, then lift so the wheel can
+// free-spin after the shaft stops. The plate and ring already have
+// holes for four pawls.
 //
 // Drive is counterclockwise when looking at the wheel from the front.
 // From the back, that same motion is clockwise. The view here is from
@@ -63,19 +65,20 @@ module washer_stack(z0) {
 }
 
 // Back hub retainer occupies z = -2 stock to -1 stock. The catch sits
-// further out, on the back of the wheel.
+// further out, on the back of the wheel. The ring faces the hub so the
+// hub bolts pass through its open center. The plate clamps on the outside.
 retainer_outer = -2 * stock * inch;
-plate_inner = retainer_outer - hub_gap * inch;
-plate_outer = plate_inner - 2 * stock * inch;
-pawl_inner = plate_outer;
-pawl_outer = pawl_inner - 2 * stock * inch;
-ring_inner = plate_outer - catch_washer_stack * inch;
+ring_inner = retainer_outer - hub_gap * inch;
 ring_outer = ring_inner - 2 * stock * inch;
+pawl_inner = ring_outer;
+pawl_outer = pawl_inner - 2 * stock * inch;
+plate_inner = ring_outer - catch_washer_stack * inch;
+plate_outer = plate_inner - 2 * stock * inch;
 inner_nut_outer = plate_inner;
 inner_nut_inner = plate_inner + nut_thickness * inch;
 outer_nut_inner = plate_outer - nut_thickness * inch;
 front_face = 5 * stock * inch;
-rod_back = ring_outer - 0.25 * inch;
+rod_back = plate_outer - 0.25 * inch;
 bolt_tip = pawl_outer;
 
 module catch_plate_stack() {
@@ -105,23 +108,23 @@ module catch_pawls() {
 }
 
 module catch_sandwich_bolts() {
-    z0 = ring_outer;
-    z1 = plate_inner;
+    z0 = plate_outer;
+    z1 = ring_inner;
     for (bolt_angle = [0, 180]) {
         translate(catch_pivot_point(bolt_angle) * inch) {
-            washer_stack(ring_inner);
+            washer_stack(plate_inner);
             sandwich_bolt(z0, z1);
         }
         translate(catch_inward_stop_point(bolt_angle) * inch) {
-            washer_stack(ring_inner);
+            washer_stack(plate_inner);
             sandwich_bolt(z0, z1);
         }
         translate(catch_outward_stop_point(bolt_angle) * inch) {
-            washer_stack(ring_inner);
+            washer_stack(plate_inner);
             sandwich_bolt(z0, z1);
         }
         translate(catch_spring_hook_point(bolt_angle) * inch) {
-            washer_stack(ring_inner);
+            washer_stack(plate_inner);
             sandwich_bolt(z0, z1);
         }
     }
@@ -145,9 +148,9 @@ module catch_hardware() {
         rotate([0, 0, 30])
             hex_nut();
 
-    catch_plate_stack();
-    catch_pawls();
     catch_ring_stack();
+    catch_pawls();
+    catch_plate_stack();
     catch_sandwich_bolts();
     hub_bolt_shanks();
 }
