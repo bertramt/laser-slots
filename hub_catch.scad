@@ -56,14 +56,6 @@ module sandwich_bolt(z0, z1) {
     }
 }
 
-module washer_stack(z0) {
-    color("silver")
-    translate([0, 0, z0])
-        linear_extrude(height = catch_washer_stack * inch)
-            scale([inch, inch])
-                catch_washer_2d();
-}
-
 // Back hub retainer occupies z = -2 stock to -1 stock. The catch sits
 // further out, on the back of the wheel. The ring faces the hub so the
 // hub bolts pass through its open center. The plate clamps on the outside.
@@ -72,7 +64,7 @@ ring_inner = retainer_outer - hub_gap * inch;
 ring_outer = ring_inner - 2 * stock * inch;
 pawl_inner = ring_outer;
 pawl_outer = pawl_inner - 2 * stock * inch;
-plate_inner = ring_outer - catch_washer_stack * inch;
+plate_inner = ring_outer - catch_pawl_gap * inch;
 plate_outer = plate_inner - 2 * stock * inch;
 inner_nut_outer = plate_inner;
 inner_nut_inner = plate_inner + nut_thickness * inch;
@@ -111,22 +103,12 @@ module catch_sandwich_bolts() {
     z0 = plate_outer;
     z1 = ring_inner;
     for (bolt_angle = [0, 180]) {
-        translate(catch_pivot_point(bolt_angle) * inch) {
-            washer_stack(plate_inner);
+        translate(catch_pivot_point(bolt_angle) * inch)
             sandwich_bolt(z0, z1);
-        }
-        translate(catch_inward_stop_point(bolt_angle) * inch) {
-            washer_stack(plate_inner);
+        translate(catch_inward_stop_point(bolt_angle) * inch)
             sandwich_bolt(z0, z1);
-        }
-        translate(catch_outward_stop_point(bolt_angle) * inch) {
-            washer_stack(plate_inner);
+        translate(catch_outward_stop_point(bolt_angle) * inch)
             sandwich_bolt(z0, z1);
-        }
-        translate(catch_spring_hook_point(bolt_angle) * inch) {
-            washer_stack(plate_inner);
-            sandwich_bolt(z0, z1);
-        }
     }
 }
 

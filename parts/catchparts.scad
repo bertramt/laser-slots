@@ -7,21 +7,21 @@
 // From the back, that same motion is clockwise.
 include <wheelparts.scad>
 
-catch_plate_diameter = 5;
+catch_plate_diameter = 5.25;
 catch_ring_inner_diameter = 3.9;
 catch_nut_flats = 1/2 + 0.016;
 catch_pivot_hole = 1/8;
 catch_pawl_pivot_hole = 1/8 + 0.02;
 catch_bolt_hole = 1/8 + 0.016;
-catch_washer_diameter = 3/8;
-catch_washer_stack = 0.27;
+// Gap between the plate and ring so the 1/4 inch pawls can swing.
+catch_pawl_gap = 0.27;
 
 // Pivot sits just outside the bolt circle, close behind the engaged bolt.
 catch_pivot_radius = 2.15;
 catch_pivot_from_bolt = -22;
 
 catch_center_radius = 0.85;
-catch_ring_inner = 2.05;
+catch_ring_inner = catch_ring_inner_diameter / 2;
 catch_spoke_width = 0.42;
 // Spokes sit halfway between hub bolts so the bolt circle stays open.
 catch_spoke_angle = 22.5;
@@ -29,10 +29,8 @@ catch_spoke_angle = 22.5;
 catch_bolt_clearance = 0.008;
 catch_face_y = -(hub_bolt / 2 + catch_bolt_clearance);
 
-// Spring hole sits just outside the 5 inch plate and ring.
-catch_spring_radius = 2.60;
-catch_spring_hook_radius = 2.32;
-catch_spring_hook_angle = 1;
+// Spring hole sits just outside the 5.25 inch plate and ring.
+catch_spring_radius = catch_plate_diameter / 2 + 0.10;
 
 // Park stop holds the engaged pose. Lift stop lets the pawl rise
 // far enough for the next bolt, then blocks further swing.
@@ -46,9 +44,6 @@ function catch_pivot_point(bolt_angle = 0) =
 
 function catch_spring_point(bolt_angle = 0) =
     polar(catch_spring_radius, bolt_angle + catch_pivot_from_bolt);
-
-function catch_spring_hook_point(bolt_angle = 0) =
-    polar(catch_spring_hook_radius, bolt_angle + catch_spring_hook_angle);
 
 function catch_inward_stop_point(bolt_angle = 0) =
     polar(catch_inward_stop_radius, bolt_angle + catch_inward_stop_angle);
@@ -80,8 +75,6 @@ module catch_hardware_holes_2d() {
         translate(catch_inward_stop_point(bolt_angle))
             circle(d = catch_bolt_hole);
         translate(catch_outward_stop_point(bolt_angle))
-            circle(d = catch_bolt_hole);
-        translate(catch_spring_hook_point(bolt_angle))
             circle(d = catch_bolt_hole);
     }
 }
@@ -150,11 +143,4 @@ module catch_pawl_2d() {
     pivot = catch_pivot_point(0);
     translate(-pivot)
         catch_pawl_engaged_2d();
-}
-
-module catch_washer_2d() {
-    difference() {
-        circle(d = catch_washer_diameter);
-        circle(d = catch_bolt_hole);
-    }
 }
