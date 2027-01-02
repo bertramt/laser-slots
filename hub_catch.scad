@@ -4,7 +4,9 @@
 // bolts when the shaft turns one way, then lift so the wheel can
 // free-spin after the shaft stops. Four spacer pieces between the
 // plate and ring limit each pawl. Three bolts through each spacer
-// clamp the stack. The plate and ring already have holes for four pawls.
+// clamp the stack. A shim washer on the outer plate carries the
+// same 1/2 inch hex, so the nut has enough wood to sit in.
+// The plate and ring already have holes for four pawls.
 //
 // Drive is counterclockwise when looking at the wheel from the front.
 // From the back, that same motion is clockwise. The view here is from
@@ -67,11 +69,12 @@ pawl_inner = ring_outer;
 pawl_outer = pawl_inner - 2 * stock * inch;
 plate_inner = ring_outer - catch_pawl_gap * inch;
 plate_outer = plate_inner - 2 * stock * inch;
+shim_outer = plate_outer - stock * inch;
 inner_nut_outer = plate_inner;
 inner_nut_inner = plate_inner + nut_thickness * inch;
-outer_nut_inner = plate_outer - nut_thickness * inch;
+outer_nut_inner = shim_outer;
 front_face = 5 * stock * inch;
-rod_back = plate_outer - 0.25 * inch;
+rod_back = shim_outer - 0.25 * inch;
 bolt_tip = pawl_outer;
 
 module catch_plate_stack() {
@@ -80,6 +83,13 @@ module catch_plate_stack() {
         translate([0, 0, plate_outer + layer * stock * inch])
             cut_part()
                 catch_plate_2d();
+}
+
+module catch_shim() {
+    color("wheat")
+    translate([0, 0, shim_outer])
+        cut_part()
+            catch_shim_2d();
 }
 
 module catch_ring_stack() {
@@ -136,7 +146,7 @@ module catch_hardware() {
     translate([0, 0, inner_nut_outer])
         hex_nut();
     color("dimgray")
-    translate([0, 0, plate_outer - nut_thickness * inch])
+    translate([0, 0, outer_nut_inner])
         rotate([0, 0, 30])
             hex_nut();
 
@@ -144,6 +154,7 @@ module catch_hardware() {
     catch_spacers();
     catch_pawls();
     catch_plate_stack();
+    catch_shim();
     catch_sandwich_bolts();
     hub_bolt_shanks();
 }

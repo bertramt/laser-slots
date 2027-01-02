@@ -9,7 +9,7 @@ include <wheelparts.scad>
 
 catch_plate_diameter = 5.25;
 catch_ring_inner_diameter = 3.9;
-catch_nut_flats = 1/2 + 0.016;
+catch_nut_flats = 1/2;
 catch_pivot_hole = 1/8;
 catch_pawl_pivot_hole = 1/8 + 0.02;
 catch_bolt_hole = 1/8 + 0.016;
@@ -21,6 +21,9 @@ catch_pivot_radius = 2.15;
 catch_pivot_from_bolt = -22;
 
 catch_center_radius = 0.85;
+// One 1/8 inch shim on the outer plate face. Two plates alone are
+// thinner than the 5/16 inch nut, so the shim carries the same hex.
+catch_shim_diameter = 2 * catch_center_radius;
 catch_ring_inner = catch_ring_inner_diameter / 2;
 catch_spoke_width = 0.42;
 // Spokes sit halfway between hub bolts so the bolt circle stays open.
@@ -93,6 +96,15 @@ module catch_plate_2d() {
     difference() {
         catch_plate_blank_2d();
         catch_plate_holes_2d();
+    }
+}
+
+// Center washer that sits on the outer catch plate and deepens the nut hex.
+module catch_shim_2d() {
+    difference() {
+        circle(d = catch_shim_diameter);
+        rotate(30)
+            circle(d = catch_nut_flats / cos(30), $fn = 6);
     }
 }
 
