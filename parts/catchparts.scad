@@ -9,7 +9,7 @@ include <wheelparts.scad>
 
 catch_plate_diameter = 5.25;
 catch_ring_inner_diameter = 3.9;
-catch_nut_flats = 1/2;
+catch_nut_flats = 1/2 - 0.010;
 catch_pivot_hole = 1/8;
 catch_pawl_pivot_hole = 1/8 + 0.02;
 catch_bolt_hole = 1/8 + 0.016;
@@ -86,7 +86,7 @@ module catch_hardware_holes_2d() {
 }
 
 module catch_plate_holes_2d() {
-    // Hex pocket for the 5/16 inch nut, 1/2 inch across the flats.
+    // Hex pocket for the 5/16 inch nut, 0.490 inch across the flats.
     rotate(30)
         circle(d = catch_nut_flats / cos(30), $fn = 6);
     catch_hardware_holes_2d();

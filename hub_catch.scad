@@ -5,7 +5,7 @@
 // free-spin after the shaft stops. Four spacer pieces between the
 // plate and ring limit each pawl. Three bolts through each spacer
 // clamp the stack. A shim washer on the outer plate carries the
-// same 1/2 inch hex, so the nut has enough wood to sit in.
+// same 0.490 inch hex, so the nut has enough wood to sit in.
 // The plate and ring already have holes for four pawls.
 //
 // Drive is counterclockwise when looking at the wheel from the front.
